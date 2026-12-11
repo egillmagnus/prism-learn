@@ -1,0 +1,13 @@
+DTMC
+const int length = 10;
+const int battery_size;
+const double p_forward = 0.7;
+const double p_stay = 0.2;
+const double p_back = 0.1;
+
+module robot
+    pos : [0..length] init 0;
+    battery_charge : [0..battery_size] init 20;
+
+    [] pos < length -> p_forward : pos'= pos + 1 & battery_charge' = battery_charge - 1
+                          p_stay : pos'= pos
