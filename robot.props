@@ -1,0 +1,3 @@
+P=? [ F "goal" ]
+P=? [ F<=12 "goal" ]
+R{"steps"}=? [ F "goal" | "empty" ]
