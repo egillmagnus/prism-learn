@@ -1,0 +1,5 @@
+P=? [ F "goal" ]
+P=? [ F<=12 "goal" ]
+P=? [ F "crash"]
+R{"steps"}=? [ F "goal" | "empty" ]
+R{"crashes"}=? [ F "both_stopped"]
