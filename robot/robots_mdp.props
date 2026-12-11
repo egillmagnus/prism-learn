@@ -1,0 +1,2 @@
+Pmax=? [ F "goal" ]
+R{"battery"}min=? [ F "goal" | "empty" ] 

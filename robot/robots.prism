@@ -1,0 +1,37 @@
+dtmc
+
+const int length = 10;
+const int battery_size;
+const int start1 = 0;
+const int start2 = 3;
+const double p_forward = 0.7;
+const double p_stay = 0.2;
+const double p_back = 0.1;
+
+module robot
+    pos : [0..length] init start1;
+    battery_charge : [0..battery_size] init battery_size;
+
+    [step] (pos < length) & (battery_charge > 0) -> p_forward : (pos' = pos + 1) & (battery_charge' = battery_charge - 1) +
+                          p_stay : (pos' = pos) & (battery_charge' = battery_charge - 1) +
+                          p_back : (pos' = max(pos - 1, 0)) & (battery_charge' = battery_charge - 1);
+    [step] (pos = length) | (battery_charge = 0) -> true;
+
+endmodule
+
+module robot2 = robot [ pos = pos2, battery_charge = battery_charge2, start1 = start2 ] endmodule
+
+label "goal" = (pos = length);
+label "empty" = (pos < length) & (battery_charge = 0);
+label "goal2" = (pos2 = length);
+label "empty2" = (pos2 < length) & (battery_charge2 = 0 );
+label "both_stopped" = ((pos = length) | (battery_charge = 0)) & ((pos2 = length) | (battery_charge2 = 0));
+label "crash" = (pos = pos2) & !(pos = length);
+
+rewards "steps"
+    ( pos < length ) & ( battery_charge > 0) : 1;
+endrewards
+
+rewards "crashes"
+    (pos = pos2 ) & !(pos = length) : 1;
+endrewards

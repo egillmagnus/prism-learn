@@ -1,0 +1,60 @@
+mdp
+
+const int length = 10;
+const int battery_size;
+const int start1 = 0;
+const int start2 = 3;
+const double p_forward = 0.7;
+const double p_stay = 0.2;
+const double p_back = 0.1;
+
+module robot1
+    pos : [0..length] init start1;
+    battery_charge : [0..battery_size] init battery_size;
+
+    [walk] (pos < length) & (battery_charge > 0) -> p_forward : (pos' = pos + 1) & (battery_charge' = battery_charge - 1) +
+                          p_stay : (pos' = pos) & (battery_charge' = battery_charge - 1) +
+                          p_back : (pos' = max(pos - 1, 0)) & (battery_charge' = battery_charge - 1);
+    [run] (pos < length) & (battery_charge > 1) -> 0.6 : (pos' = min(length, pos + 2)) & (battery_charge' = battery_charge - 2) +
+                            p_stay : (pos' = pos) & (battery_charge' = battery_charge - 2) +
+                               0.2 : (pos' = max(pos - 1, 0)) & (battery_charge' = battery_charge - 2);
+    
+    [walk] (pos = length) | (battery_charge = 0) -> true;
+
+endmodule
+
+module robot2
+    pos2 : [0..length] init start2;
+    battery_charge2 : [0..battery_size] init battery_size;
+
+    [run] (pos2 < length) & (battery_charge2 > 0) -> p_forward : (pos2' = pos2 + 1) & (battery_charge2' = battery_charge2 - 1) +
+                          p_stay : (pos2' = pos2) & (battery_charge2' = battery_charge2 - 1) +
+                          p_back : (pos2' = max(pos2 - 1, 0)) & (battery_charge2' = battery_charge2 - 1);
+    [walk] (pos2 < length) & (battery_charge2 > 0) -> p_forward : (pos2' = pos2 + 1) & (battery_charge2' = battery_charge2 - 1) +
+                          p_stay : (pos2' = pos2) & (battery_charge2' = battery_charge2 - 1) +
+                          p_back : (pos2' = max(pos2 - 1, 0)) & (battery_charge2' = battery_charge2 - 1);
+    [run] (pos2 = length) | (battery_charge2 = 0) -> true;
+    [walk] (pos2 = length) | (battery_charge2 = 0) -> true;
+
+endmodule
+
+
+label "goal" = (pos = length);
+label "empty" = (pos < length) & (battery_charge = 0);
+label "goal2" = (pos2 = length);
+label "empty2" = (pos2 < length) & (battery_charge2 = 0 );
+label "both_stopped" = ((pos = length) | (battery_charge = 0)) & ((pos2 = length) | (battery_charge2 = 0));
+label "crash" = (pos = pos2) & !(pos = length);
+
+rewards "steps"
+    ( pos < length ) & ( battery_charge > 0) : 1;
+endrewards
+
+rewards "crashes"
+    (pos = pos2 ) & !(pos = length) : 1;
+endrewards
+
+rewards "battery"
+    [walk] ( pos < length ) & ( battery_charge > 0) : 1;
+    [run] ( pos < length ) & ( battery_charge > 0) : 2;
+endrewards 
